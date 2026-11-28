@@ -1006,12 +1006,13 @@ function statusBanner() {
   if (p.status === "grounded") return `<div class="banner bad">The ${esc(S.aircraft.name)} is grounded. Arrange a field repair in the Hangar before flying.</div>`;
   if (p.status === "damaged") return `<div class="banner bad">The plane is damaged. Until it's fixed, you'll only be offered ferry flights to a maintenance shop.${S.shop_here ? " There's a shop right here, see the Hangar." : ""}</div>`;
   if (p.status === "worn") return `<div class="banner">The plane is showing its age. Worn systems can fail in flight. A shop visit would help.${S.shop_here ? " There's one here." : ""}</div>`;
+  if (S.sim_title && !S.aircraft_detected) return `<div class="banner">Onward doesn't know the <b>${esc(S.sim_title)}</b>, so it flies as a ${esc(S.aircraft.name)}. <a href="#" id="gohangar">Pick the closest type in the Hangar</a>, and Onward will remember it for this aircraft.</div>`;
   return "";
 }
 
 function renderSide() {
   const side = $("#side");
-  const key = [JSON.stringify(planBusy), Object.keys(planIdeas).map((k) => k + (Array.isArray(planIdeas[k]) ? planIdeas[k].length : planIdeas[k])), S.job && S.job.id, S.job && S.job.plan && S.job.plan.built_at, !!(S.live && S.live.flight && S.live.flight.phase !== "preflight"), Object.keys(planOpen).map((k) => k + (planOpen[k] === "loading" ? "L" : planOpen[k].built_at)), (S.offers || []).map((o) => o.id), openOffer, filtersOpen, S.gen, S.plane.status, S.plane.status === "in_repair" ? Math.floor(S.plane.repair.left_s / 10) : 0, S.pending_friend && S.pending_friend.name, S.aircraft.id];
+  const key = [JSON.stringify(planBusy), Object.keys(planIdeas).map((k) => k + (Array.isArray(planIdeas[k]) ? planIdeas[k].length : planIdeas[k])), S.job && S.job.id, S.job && S.job.plan && S.job.plan.built_at, !!(S.live && S.live.flight && S.live.flight.phase !== "preflight"), Object.keys(planOpen).map((k) => k + (planOpen[k] === "loading" ? "L" : planOpen[k].built_at)), (S.offers || []).map((o) => o.id), openOffer, filtersOpen, S.gen, S.plane.status, S.plane.status === "in_repair" ? Math.floor(S.plane.repair.left_s / 10) : 0, S.pending_friend && S.pending_friend.name, S.aircraft.id, S.sim_title, S.aircraft_detected];
   if (changed("side", key)) {
     if (!prefs) prefs = { ...S.prefs };
     let h = statusBanner();
@@ -1113,6 +1114,7 @@ function bindSide() {
     if (r && r.ok) toast(`Saved ${r.name} for the GTNXi. On the GTN: Flight Plan, Menu, Catalog, Menu, Import.`, true);
     else if (r && r.error) toast(r.error);
   });
+  const gh = $("#gohangar"); if (gh) gh.onclick = (e) => { e.preventDefault(); document.querySelector('.tabs button[data-tab="hangar"]').click(); };
   const nf = $("#nofriend"); if (nf) nf.onclick = () => post("/api/decline_friend");
   const df = $("#dfly"); if (df) df.onclick = () => post("/api/demo", { action: "fly", fpm: +$("#dfpm").value, rough: $("#drough").checked, duration: 45 });
   const dc = $("#dcrash"); if (dc) dc.onclick = () => post("/api/demo", { action: "crash" });
@@ -1486,7 +1488,7 @@ function renderHangar() {
   <div class="grid2">
     <div class="card"><h3 style="margin-top:0">Aircraft</h3>
       <select id="acsel" ${S.job ? "disabled" : ""}>${S.profiles.map((x) => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
-      <p class="hint">${S.sim_title ? `In the sim: ${esc(S.sim_title)}${S.aircraft_detected ? " (matched automatically)" : " (no match, pick one above)"}` : "Connect the sim and the aircraft is picked automatically."}</p>
+      <p class="hint">${S.sim_title ? `In the sim: ${esc(S.sim_title)}${S.aircraft_detected ? " (matched)" : " (Onward doesn't know it: pick the closest type above, and it's remembered for this aircraft)"}` : "Connect the sim and the aircraft is picked automatically."}</p>
       <p><span class="status ${p.status}">${STATUS[p.status]}</span> <span class="hint">${p.hours.toFixed(1)} h ${p.accusim ? "flown with Onward" : "on this airframe"}${p.write_offs ? ` · ${p.write_offs} written off` : ""}</span></p>
       ${condBars(p.cond)}
     </div>

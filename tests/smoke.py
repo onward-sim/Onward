@@ -103,6 +103,9 @@ check("longest aircraft match wins", _det("Zlin Savage Norden") == "norden" and 
       and _det("Pilatus PC-12 NGX") == "pc12" and _det("Cessna 172 Skyhawk") == "c172" and _det("My Zenith 701") == "mine",
       [_det(x) for x in ("Zlin Savage Norden", "Savage Cub", "Pilatus PC-12 NGX")])
 
+_app.career = type("C", (), {"s": {"title_map": {"acme bushmaster 9": "beaver"}}})()
+check("an unknown aircraft can be mapped to a type", _det("Acme Bushmaster 9") == "beaver" and _det("Acme Other") is None)
+
 # A2A AccuSim: the airplane's real condition replaces Onward's own model
 import accusim  # noqa: E402
 _raw = tracker.demo_accusim()

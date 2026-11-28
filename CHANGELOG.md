@@ -6,6 +6,7 @@
 - Use Onward on an iPad or tablet: Settings shows this PC's address on your network and a QR code to scan with the camera.
 - New aircraft: Zlin Savage Norden and Pilatus PC-12.
 - Add your own aircraft: put an aircraft.json with only your aircraft in Onward's data folder (%LOCALAPPDATA%\Onward). Updates keep yours, and the built-in list still gets new aircraft.
+- Onward recognizes your aircraft better: one it doesn't know flies as a generic light single instead of the last type you used, with a note to pick the closest type in the Hangar, and Onward remembers that pick for this aircraft.
 - Aircraft recognition picks the most specific match, so the Savage Norden is no longer taken for a Savage Cub.
 - The current leg shows the planned cruise altitude, not the first estimate from the offer.
 - With the side view collapsed, its hazard key no longer overlaps the map credits.

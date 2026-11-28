@@ -131,9 +131,13 @@ class App:
 
     # ---------- auto aircraft detection ----------
     def detect_aircraft(self, title):
-        t = (title or "").lower()
+        t = (title or "").lower().strip()
         if not t:
             return None
+        car = getattr(self, "career", None)
+        mine = ((car.s.get("title_map") or {}) if car else {}).get(t)
+        if mine in self.profiles:  # you picked a type for this exact aircraft in the Hangar
+            return mine
         # the longest matching word wins, so "savage norden" beats the Cub's "savage" and "pc-12" beats "12"
         best, size = None, 0
         for pid, p in self.profiles.items():
@@ -150,13 +154,17 @@ class App:
         live = self.tracker.view()
         title = (live.get("sample") or {}).get("title")
         detected = self.detect_aircraft(title)
-        if detected and detected != c.s["current_aircraft"]:
+        # an aircraft Onward doesn't know flies as the generic light single (not as whatever was picked last),
+        # until you pick the closest type for it in the Hangar. Mid-leg, only a recognized aircraft switches the leg.
+        use = detected or ("generic" if title and not c.s.get("job") else None)
+        if use and use != c.s["current_aircraft"]:
             if not c.s.get("job"):
                 if c.status() != "in_repair":
-                    c.set_aircraft(detected)
-                    log(f"Aircraft detected: {self.profiles[detected]['name']}")
+                    c.set_aircraft(use)
+                    log(f"Aircraft detected: {self.profiles[use]['name']}" if detected else
+                        f"Onward doesn't know the {title}, so it flies as a generic light single. Pick the closest type in the Hangar.")
             else:
-                self.switch_leg_aircraft(detected)
+                self.switch_leg_aircraft(use)
         here = c.loc()
         snap = c.snapshot()
         plane = c.plane()
@@ -806,8 +814,12 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/aircraft":
                 if c.s.get("job"):
                     err = "Can't swap aircraft in the middle of a leg."
-                else:
+                elif b.get("id") in APP.profiles:
                     c.set_aircraft(b.get("id"))
+                    title = ((APP.tracker.view().get("sample") or {}).get("title") or "").lower().strip()
+                    if title:  # remember the pick for this aircraft, so the sim title maps to it from now on
+                        c.s.setdefault("title_map", {})[title] = b["id"]
+                        c.save()
             elif u.path == "/api/settings":
                 for k, v in (b.get("settings") or {}).items():
                     if k in career_mod.DEFAULT_SETTINGS and not (k == "update_token" and v == "••••"):

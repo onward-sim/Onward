@@ -1,12 +1,13 @@
 {
   "version": "0.29.0",
-  "date": "2026-11-21",
+  "date": "2026-11-28",
   "notes": [
     "Onward.exe has an icon in the system tray (by the clock) with Open Onward, Open in my browser and Quit Onward, so you can always stop it, even if it opened in the browser. Closing the window now stops Onward right away",
     "Onward follows the sim's clock: journal dates, the times in the flight log, and the arrival times and daylight in offers use the sim's date and time (when it's connected), so a flight at night in the sim plans and logs like a night",
     "Use Onward on an iPad or tablet: Settings shows this PC's address on your network and a QR code to scan with the camera",
     "New aircraft: Zlin Savage Norden and Pilatus PC-12",
     "Add your own aircraft: put an aircraft.json with only your aircraft in Onward's data folder (%LOCALAPPDATA%\\Onward). Updates keep yours, and the built-in list still gets new aircraft",
+    "Onward recognizes your aircraft better: one it doesn't know flies as a generic light single instead of the last type you used, with a note to pick the closest type in the Hangar, and Onward remembers that pick for this aircraft",
     "Aircraft recognition picks the most specific match, so the Savage Norden is no longer taken for a Savage Cub",
     "The current leg shows the planned cruise altitude, not the first estimate from the offer",
     "With the side view collapsed, its hazard key no longer overlaps the map credits"
